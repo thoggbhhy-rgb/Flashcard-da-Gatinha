@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashcards</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .app {
+      background: #020617;
+      padding: 20px;
+      border-radius: 12px;
+      width: 350px;
+      box-shadow: 0 10px 25px rgba(0,0,0,.4);
+    }
+    h1 { text-align: center; }
+    .card {
+      background: #1e293b;
+      padding: 30px;
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      min-height: 120px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 6px;
+      border: none;
+    }
+    button {
+      background: #22c55e;
+      color: #022c22;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #38bdf8;
+      color: #020617;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Flashcards</h1>
+
+    <div class="card" onclick="flipCard()" id="card">
+      Clique para ver a resposta
+    </div>
+
+    <button class="secondary" onclick="nextCard()">Próximo</button>
+
+    <hr />
+
+    <input type="text" id="question" placeholder="Pergunta" />
+    <input type="text" id="answer" placeholder="Resposta" />
+    <button onclick="addCard()">Adicionar Flashcard</button>
+  </div>
+
+  <script>
+    let cards = [
+      { q: 'Como a densidade do ar varia em relação à pressão e à temperatura?', a: 'Varia diretamente com a pressão (mais pressão = maior densidade) e inversamente com a temperatura (mais calor = menor densidade).' },
+      { q: 'Qual o impacto da humidade na densidade do ar?', a: 'O ar húmido é menos denso que o ar seco, pois o vapor de água pesa aproximadamente 5/8 do peso do ar seco.' },
+      { q: 'O que explica o Princípio de Bernoulli em relação à asa?', a: 'O aumento da velocidade do ar no extradorso provoca queda de pressão, gerando força para cima. Responde por cerca de 70% da sustentação.' },
+      { q: 'Qual a relação da 3ª Lei de Newton com a sustentação?', a: 'O ar é defletido para baixo (ação), gerando uma reação igual e oposta para cima. Responde por cerca de 30% da sustentação.' },
+
+      { q: 'Defina Corda e Cambra.', a: 'Corda: linha reta entre o bordo de ataque e o bordo de fuga. Cambra: curvatura do perfil em relação à corda.' },
+      { q: 'Qual a diferença entre Ângulo de Ataque e Ângulo de Incidência?', a: 'Ângulo de ataque: entre a corda e o vento relativo (variável em voo). Ângulo de incidência: entre a corda e o eixo longitudinal da aeronave (fixo).' },
+      { q: 'O que é o Alongamento (Aspect Ratio) da asa?', a: 'Relação entre a envergadura e a corda. Quanto maior, menor o arrasto induzido.' },
+      { q: 'O que caracteriza um Perfil Simétrico?', a: 'Superfícies superior e inferior iguais. Com ângulo de ataque zero, a sustentação é nula.' },
+
+      { q: 'Quais são as quatro forças fundamentais e como atuam?', a: 'Sustentação: perpendicular ao vento relativo. Arrasto: paralelo e oposto ao movimento. Peso: força da gravidade. Tração/Empuxo: força de propulsão.' },
+      { q: 'O que é o Centro de Pressão (CP) e como ele se move?', a: 'Ponto onde atua a resultante aerodinâmica. Com aumento do ângulo de ataque, o CP se desloca para frente.' },
+      { q: 'O que é o Centro de Gravidade (CG)?', a: 'Ponto onde se concentra todo o peso da aeronave. Essencial para estabilidade e controle.' },
+      { q: 'O que define o Estol (Stall)?', a: 'Separação turbulenta do fluxo no extradorso ao ultrapassar o ângulo crítico de ataque, causando perda súbita de sustentação.' },
+
+      { q: 'Relacione os Eixos Primários, Superfícies e Movimentos.', a: 'Eixo Longitudinal: Ailerons → Rolamento. Eixo Lateral: Profundor → Arfagem. Eixo Vertical: Leme de direção → Guinada.' },
+      { q: 'Qual a função dos Compensadores (Trim Tabs)?', a: 'Reduzem o esforço do piloto e corrigem tendências de desbalanceamento em voo.' },
+      { q: 'O que é o Diedro e qual sua função?', a: 'Ângulo das asas em relação à horizontal, responsável pela estabilidade lateral.' },
+
+      { q: 'Para que servem os Spoilers?', a: 'Funcionam como freios aerodinâmicos e auxiliam no controle lateral, reduzindo a sustentação.' },
+      { q: 'Diferencie Slats de Slots.', a: 'Slots: fendas fixas no bordo de ataque. Slats: superfícies móveis que criam a fenda.' },
+      { q: 'Qual o tipo de Flap mais eficiente para pousos em baixa velocidade?', a: 'Flap Fowler, pois aumenta a curvatura e a área da asa.' },
+      { q: 'O que é o Número Mach e a Onda de Choque?', a: 'Mach: razão entre a velocidade da aeronave e a do som. Onda de choque: descontinuidade de pressão em regime transônico/supersônico, gerando alto arrasto.' },
+
+      { q: 'Diferencie Glissagem de Derrapagem.', a: 'Glissagem: para o lado e para baixo (interior da curva). Derrapagem: para cima e para fora do centro da curva.' },
+      { q: 'O que é o Efeito Solo em helicópteros?', a: 'Formação de um colchão de ar próximo ao solo, aumentando a sustentação.' },
+      { q: 'Como o piloto controla a sustentação total do rotor?', a: 'Pelo comando coletivo, que altera o passo de todas as pás simultaneamente.' },
+      { q: 'O que é o Torque no helicóptero?', a: 'Reação que tende a girar a fuselagem no sentido oposto ao rotor principal.' }
+    ];
+
+    let index = 0;
+    let showingAnswer = false;
+
+    const cardEl = document.getElementById('card');
+
+    function render() {
+      cardEl.textContent = showingAnswer ? cards[index].a : cards[index].q;
+    }
+
+    function flipCard() {
+      showingAnswer = !showingAnswer;
+      render();
+    }
+
+    function nextCard() {
+      index = (index + 1) % cards.length;
+      showingAnswer = false;
+      render();
+    }
+
+    function addCard() {
+      const q = document.getElementById('question').value;
+      const a = document.getElementById('answer').value;
+      if (!q || !a) return;
+      cards.push({ q, a });
+      document.getElementById('question').value = '';
+      document.getElementById('answer').value = '';
+      index = cards.length - 1;
+      showingAnswer = false;
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
